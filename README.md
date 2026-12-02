@@ -69,14 +69,14 @@ Create `.env.local` using `.env.example`.
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase browser/SSR anonymous key |
 | `GEMINI_API_KEY` | For AI | Server-side Gemini API key |
-| `GEMINI_MODEL` | No | Gemini model; defaults to `gemini-2.5-flash` |
+| `GEMINI_MODEL` | No | Gemini model; defaults to `gemini-3.5-flash-lite` |
 | `PDF_MAX_SIZE_MB` | No | PDF upload limit; defaults to 15 |
 
 Never expose `GEMINI_API_KEY` or a Supabase service-role key through `NEXT_PUBLIC_*` variables.
 
 ## Gemini setup
 
-Create a Gemini API key, set `GEMINI_API_KEY`, and optionally set `GEMINI_MODEL`. If Gemini is not configured, AI route handlers return a clear setup/error response rather than a fabricated result.
+Create a Gemini API key, set `GEMINI_API_KEY`, and optionally set `GEMINI_MODEL`. The default model is `gemini-3.5-flash-lite`, called through Google's Interactions API. If Gemini is not configured, AI route handlers return a clear setup/error response rather than a fabricated result.
 
 ## PDF setup
 

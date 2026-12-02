@@ -9,11 +9,13 @@ export function getGeminiClient() {
 
 export async function generateJson(prompt: string) {
   const ai = getGeminiClient();
-  const response = await ai.models.generateContent({
-    model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
-    contents: prompt,
+  const response = await ai.interactions.create({
+    model: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
+    input: prompt,
+    response_format: { type: "text", mime_type: "application/json" },
+    store: false,
   });
-  const text = response.text?.trim();
+  const text = response.output_text?.trim();
   if (!text) throw new Error("Gemini returned an empty response.");
   const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
   return JSON.parse(cleaned);
