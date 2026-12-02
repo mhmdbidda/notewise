@@ -23,3 +23,7 @@ export const flashcardSchema = z.object({
     back: z.string(),
   })).min(1).max(20),
 });
+
+export const chatAnswerSchema = z.object({
+  answer: z.string(),
+});

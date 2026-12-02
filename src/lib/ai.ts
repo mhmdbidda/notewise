@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { parseJsonOutput } from "@/lib/parse-json-output";
 
 export function getGeminiClient() {
   if (!process.env.GEMINI_API_KEY) {
@@ -17,6 +18,5 @@ export async function generateJson(prompt: string) {
   });
   const text = response.output_text?.trim();
   if (!text) throw new Error("Gemini returned an empty response.");
-  const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
-  return JSON.parse(cleaned);
+  return parseJsonOutput(text);
 }

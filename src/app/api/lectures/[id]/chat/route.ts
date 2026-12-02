@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { generateJson } from "@/lib/ai";
+import { chatAnswerSchema } from "@/lib/schemas";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -48,8 +49,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       score: words.reduce((score, word) => score + (chunk.toLowerCase().includes(word) ? 1 : 0), 0),
     })).sort((a, b) => b.score - a.score).slice(0, 4).sort((a, b) => a.index - b.index).map((item) => item.chunk).join("\n\n");
 
-    const data = await generateJson(`Answer this question only from the supplied lecture context. If it is not present, say that the lecture does not contain enough information. Keep the answer concise. Return JSON: {"answer":"..."}. Lecture: "${lecture.title}". Question: ${clean}. Context:\n${ranked}`);
-    const answer = typeof data.answer === "string" ? data.answer : "I could not find enough information in this lecture.";
+    const data = chatAnswerSchema.parse(await generateJson(`Answer this question only from the supplied lecture context. If it is not present, say that the lecture does not contain enough information. Keep the answer concise. Return JSON: {"answer":"..."}. Lecture: "${lecture.title}". Question: ${clean}. Context:\n${ranked}`));
+    const answer = data.answer;
     const { error: assistantMessageError } = await supabase.from("chat_messages").insert({
       lecture_id: id,
       user_id: user.id,

@@ -67,12 +67,12 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-64px)] max-w-4xl flex-col px-5 py-6 lg:px-8">
+    <div className="mx-auto flex h-[calc(100dvh-65px)] min-h-0 max-w-4xl flex-col overflow-hidden px-5 py-6 lg:h-[calc(100dvh-64px)] lg:px-8">
       <Link href={`/lectures/${id}`} className="flex items-center gap-2 text-sm text-sage">
         <ArrowLeft size={15} /> Lecture
       </Link>
       <h1 className="mt-5 text-2xl font-semibold">Lecture assistant</h1>
-      <div className="mt-5 flex-1 space-y-4 overflow-y-auto border-t border-white/[.07] py-5">
+      <div className="chat-scroll mt-5 min-h-0 flex-1 space-y-4 overflow-y-auto border-t border-white/[.07] py-5">
         {historyError ? (
           <p role="alert" className="text-sm text-red-300">{historyError}</p>
         ) : messages.length === 0 ? (

@@ -42,3 +42,12 @@ body::before {
 
 button, input, textarea { font: inherit; }
 ::selection { background: rgba(38,115,77,.45); }
+
+.chat-scroll {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.chat-scroll::-webkit-scrollbar {
+  display: none;
+}
