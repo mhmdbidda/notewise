@@ -1,4 +1,4 @@
-create table if not public.lectures (
+create table if not exists public.lectures (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   title text not null,
@@ -11,7 +11,7 @@ create table if not public.lectures (
   updated_at timestamptz not null default now()
 );
 
-create table if not public.summaries (
+create table if not exists public.summaries (
   id uuid primary key default gen_random_uuid(),
   lecture_id uuid not null references public.lectures(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -19,7 +19,7 @@ create table if not public.summaries (
   created_at timestamptz not null default now()
 );
 
-create table if not public.quizzes (
+create table if not exists public.quizzes (
   id uuid primary key default gen_random_uuid(),
   lecture_id uuid not null references public.lectures(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -27,7 +27,7 @@ create table if not public.quizzes (
   created_at timestamptz not null default now()
 );
 
-create table if not public.quiz_attempts (
+create table if not exists public.quiz_attempts (
   id uuid primary key default gen_random_uuid(),
   quiz_id uuid not null references public.quizzes(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -37,7 +37,7 @@ create table if not public.quiz_attempts (
   completed_at timestamptz not null default now()
 );
 
-create table if not public.flashcard_sets (
+create table if not exists public.flashcard_sets (
   id uuid primary key default gen_random_uuid(),
   lecture_id uuid not null references public.lectures(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -45,7 +45,7 @@ create table if not public.flashcard_sets (
   created_at timestamptz not null default now()
 );
 
-create table if not public.flashcard_progress (
+create table if not exists public.flashcard_progress (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   flashcard_set_id uuid not null references public.flashcard_sets(id) on delete cascade,
@@ -54,7 +54,7 @@ create table if not public.flashcard_progress (
   unique(user_id, flashcard_set_id)
 );
 
-create table if not public.chat_messages (
+create table if not exists public.chat_messages (
   id uuid primary key default gen_random_uuid(),
   lecture_id uuid not null references public.lectures(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
