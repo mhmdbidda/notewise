@@ -2,15 +2,17 @@ import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { UploadDialog } from "@/components/upload-dialog";
 import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import { BookOpen, CheckCircle2, Layers3, Trophy } from "lucide-react";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
   const [{ data: lectures }, { data: attempts }, { data: progress }] = await Promise.all([
-    supabase.from("lectures").select("*").eq("user_id", user!.id).order("created_at", { ascending: false }),
-    supabase.from("quiz_attempts").select("score,total_questions,completed_at").eq("user_id", user!.id),
-    supabase.from("flashcard_progress").select("progress").eq("user_id", user!.id),
+    supabase.from("lectures").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
+    supabase.from("quiz_attempts").select("score,total_questions,completed_at").eq("user_id", user.id),
+    supabase.from("flashcard_progress").select("progress").eq("user_id", user.id),
   ]);
   const lectureCount = lectures?.length || 0;
   const completedQuizzes = attempts?.length || 0;
