@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { getDocumentProxy, extractText } from "unpdf";
 import { createClient } from "@/lib/supabase/server";
+import { formatPageText } from "@/lib/lecture-text";
 
 export async function POST(request: Request) {
+  let uploadedPath: string | null = null;
+  let supabaseClient: Awaited<ReturnType<typeof createClient>> | null = null;
   try {
-    const supabase = await createClient();
+    supabaseClient = await createClient();
+    const supabase = supabaseClient;
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -25,15 +29,19 @@ export async function POST(request: Request) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const upload = await supabase.storage.from("lectures").upload(storagePath, bytes, { contentType: "application/pdf", upsert: false });
     if (upload.error) return NextResponse.json({ error: upload.error.message }, { status: 400 });
+    uploadedPath = storagePath;
 
     const pdf = await getDocumentProxy(bytes);
-    const extracted = await extractText(pdf, { mergePages: true });
-    const extractedText = Array.isArray(extracted.text)
-      ? extracted.text.join("\n").trim()
-      : extracted.text.trim();
+    const extracted = await extractText(pdf);
+    const pages = Array.isArray(extracted.text) ? extracted.text : [extracted.text];
+    const extractedText = formatPageText(pages);
 
     if (!extractedText) {
-      await supabase.storage.from("lectures").remove([storagePath]);
+      const { error: cleanupError } = await supabase.storage.from("lectures").remove([storagePath]);
+      if (cleanupError) {
+        return NextResponse.json({ error: `No usable text was found, and the uploaded PDF could not be removed: ${cleanupError.message}` }, { status: 500 });
+      }
+      uploadedPath = null;
       return NextResponse.json({ error: "No usable text was found. Scanned PDFs and OCR-only documents are not supported in this version." }, { status: 422 });
     }
 
@@ -50,11 +58,28 @@ export async function POST(request: Request) {
     }).select("id").single();
 
     if (error) {
-      await supabase.storage.from("lectures").remove([storagePath]);
+      const { error: cleanupError } = await supabase.storage.from("lectures").remove([storagePath]);
+      if (cleanupError) {
+        return NextResponse.json({ error: `The lecture could not be saved, and the uploaded PDF could not be removed: ${cleanupError.message}` }, { status: 500 });
+      }
+      uploadedPath = null;
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
+    uploadedPath = null;
     return NextResponse.json({ id: data.id });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Upload failed." }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Upload failed.";
+    if (uploadedPath && supabaseClient) {
+      try {
+        const { error: cleanupError } = await supabaseClient.storage.from("lectures").remove([uploadedPath]);
+        if (cleanupError) {
+          return NextResponse.json({ error: `${message} The uploaded PDF could not be removed: ${cleanupError.message}` }, { status: 500 });
+        }
+      } catch (cleanupError) {
+        const cleanupMessage = cleanupError instanceof Error ? cleanupError.message : "unknown storage error";
+        return NextResponse.json({ error: `${message} The uploaded PDF could not be removed: ${cleanupMessage}` }, { status: 500 });
+      }
+    }
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

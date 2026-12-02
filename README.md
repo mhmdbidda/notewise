@@ -9,8 +9,9 @@ NoteWise is an AI-powered study workspace for university students. It turns uplo
 - Gemini-generated lecture summaries
 - Multiple-choice quizzes with saved attempts and scoring
 - Interactive flashcards with persisted known/review progress
-- Lecture chat with lightweight text retrieval
+- Lecture chat with lightweight text retrieval and page citations
 - Real lecture, quiz, and flashcard dashboard statistics
+- Recent lecture, quiz, and flashcard activity
 - Row Level Security for per-user data isolation
 
 ## Routes
@@ -80,7 +81,7 @@ Create a Gemini API key, set `GEMINI_API_KEY`, and optionally set `GEMINI_MODEL`
 
 ## PDF setup
 
-Text is extracted on the server and PDFs are stored in the private `lectures` bucket. Scanned PDFs are not supported in this version because OCR is not included.
+Text is extracted per page on the server and PDFs are stored in the private `lectures` bucket. Chat answers cite source page numbers when relevant page text is available. Existing uploads are re-extracted from their stored PDFs the first time chat is used after this update. Scanned PDFs are not supported because OCR is not included.
 
 ## Validation
 
@@ -103,13 +104,14 @@ npm run start
 
 - No OCR for image-only/scanned PDFs
 - Chat uses lightweight keyword chunk retrieval, not embeddings or pgvector
+- Page citations depend on selectable text being available in the source PDF
 - Live Supabase and Gemini flows require valid project credentials
 - Email confirmation behavior depends on Supabase Auth settings
 
 ## Future work
 
-- OCR and page-level citations
+- OCR
 - Vector/pgvector retrieval
-- Study streaks and richer activity history
+- Study streaks and expanded activity history
 - PDF annotations
 - Cross-device study preferences
